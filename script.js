@@ -1,448 +1,263 @@
 /* =========================================
    HAMBURGER MENÜ
 ========================================= */
-
-
 const hamburger = document.querySelector(".hamburger");
 const navMenu = document.querySelector(".navbar ul");
-
-
-if(hamburger){
-
-    hamburger.addEventListener("click", () => {
-
-        navMenu.classList.toggle("active");
-
-    });
-
-}
-
-
-
-/* Menü bezárása kattintás után */
-
-
 const navLinks = document.querySelectorAll(".navbar ul li a");
 
-
-navLinks.forEach(link => {
-
-
-    link.addEventListener("click", () => {
-
-
-        navMenu.classList.remove("active");
-
-
+if (hamburger && navMenu) {
+    hamburger.addEventListener("click", () => {
+        navMenu.classList.toggle("active");
     });
 
-
-});
-
-
+    navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+            navMenu.classList.remove("active");
+        });
+    });
+}
 
 /* =========================================
    ACCORDION / LENYÍLÓ SZOLGÁLTATÁSOK
 ========================================= */
+const accordionButtons = document.querySelectorAll(".accordion-header");
 
-const accordionButtons = document.querySelectorAll(".accordion-header"); accordionButtons.forEach(button => { button.addEventListener("click", () => { button.classList.toggle("active"); const content = button.nextElementSibling; if(content.style.maxHeight){ content.style.maxHeight = null; } else { content.style.maxHeight = content.scrollHeight + "px"; } }); });
+function refreshAccordionHeight(accordionContent) {
+    if (!accordionContent) return;
+    const parentHeader = accordionContent.previousElementSibling;
+    if (parentHeader && parentHeader.classList.contains("active")) {
+        accordionContent.style.maxHeight = accordionContent.scrollHeight + "px";
+    }
+}
 
+accordionButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        button.classList.toggle("active");
+        const content = button.nextElementSibling;
+        if (!content) return;
 
-
-
-
+        if (content.style.maxHeight) {
+            content.style.maxHeight = null;
+        } else {
+            content.style.maxHeight = content.scrollHeight + "px";
+        }
+    });
+});
 
 /* =========================================
    VISSZA A TETEJÉRE GOMB
 ========================================= */
-
-
 const topButton = document.getElementById("topBtn");
 
-
-
-window.addEventListener("scroll", () => {
-
-
-
-    if(window.scrollY > 400){
-
-
-        topButton.style.display = "block";
-
-
-    }
-
-
-    else{
-
-
-        topButton.style.display = "none";
-
-
-    }
-
-
-
-});
-
-
-
-topButton.addEventListener("click", () => {
-
-
-    window.scrollTo({
-
-
-        top:0,
-
-
-        behavior:"smooth"
-
-
+if (topButton) {
+    window.addEventListener("scroll", () => {
+        topButton.style.display = window.scrollY > 400 ? "block" : "none";
     });
 
-
-});
-
-
-
-
+    topButton.addEventListener("click", () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    });
+}
 
 /* =========================================
    SCROLL ANIMÁCIÓ
 ========================================= */
-
-
-const observer = new IntersectionObserver((entries)=>{
-
-
-    entries.forEach(entry=>{
-
-
-        if(entry.isIntersecting){
-
-
-            entry.target.classList.add("show");
-
-
-        }
-
-
-    });
-
-
-
-});
-
-
-
 const animatedElements = document.querySelectorAll("section");
 
+if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("show");
+            }
+        });
+    });
 
-animatedElements.forEach(element=>{
-
-
-    element.classList.add("fade-in");
-
-
-    observer.observe(element);
-
-
-
-});
-
-
-
-
+    animatedElements.forEach((element) => {
+        element.classList.add("fade-in");
+        observer.observe(element);
+    });
+} else {
+    animatedElements.forEach((element) => element.classList.add("show"));
+}
 
 /* =========================================
    AKTÍV MENÜPONT GÖRGETÉSKOR
 ========================================= */
+window.addEventListener("scroll", () => {
+    let current = "";
 
-
-const sections = document.querySelectorAll("section");
-
-
-window.addEventListener("scroll",()=>{
-
-
-    let current="";
-
-
-    sections.forEach(section=>{
-
-
+    animatedElements.forEach((section) => {
         const sectionTop = section.offsetTop - 150;
-
-
-        if(scrollY >= sectionTop){
-
-
-            current = section.getAttribute("id");
-
-
+        if (window.scrollY >= sectionTop) {
+            current = section.getAttribute("id") || "";
         }
-
-
     });
 
-
-
-    navLinks.forEach(link=>{
-
-
+    navLinks.forEach((link) => {
         link.classList.remove("active");
-
-
-        if(link.getAttribute("href") === "#" + current){
-
-
+        if (current && link.getAttribute("href") === "#" + current) {
             link.classList.add("active");
-
-
         }
-
-
     });
-
-
-
 });
 
-
-
-function openLogo(){
-
-    
-
-    document.getElementById("logoModal").style.display="flex";
-
+/* =========================================
+   LOGÓ MODÁL
+========================================= */
+function openLogo() {
+    const logoModal = document.getElementById("logoModal");
+    if (logoModal) {
+        logoModal.style.display = "flex";
+    }
 }
 
-
-function closeLogo(){
-
-    document.getElementById("logoModal").style.display="none";
-
+function closeLogo() {
+    const logoModal = document.getElementById("logoModal");
+    if (logoModal) {
+        logoModal.style.display = "none";
+    }
 }
 
-
-
-
-// ===============================
-// ÁRLISTA LAPOZÁS
-// ===============================
-
+/* =========================================
+   ÁRLISTA LAPOZÁS
+========================================= */
 let currentPrice = 0;
-
 const pricePages = document.querySelectorAll(".price-page");
 const pageNumber = document.getElementById("pageNumber");
 
+function showPrice() {
+    if (!pricePages.length) return;
 
-function showPrice(){
-
-    pricePages.forEach(page => {
-        page.classList.remove("active");
-    });
-
-
+    pricePages.forEach((page) => page.classList.remove("active"));
     pricePages[currentPrice].classList.add("active");
 
-
-    pageNumber.innerHTML =
-    (currentPrice + 1) + " / " + pricePages.length;
-
-}
-
-
-
-function nextPrice(){
-
-    currentPrice++;
-
-
-    if(currentPrice >= pricePages.length){
-
-        currentPrice = 0;
-
+    if (pageNumber) {
+        pageNumber.textContent = `${currentPrice + 1} / ${pricePages.length}`;
     }
-
-
-    showPrice();
-
 }
 
-
-
-
-function prevPrice(){
-
-    currentPrice--;
-
-
-    if(currentPrice < 0){
-
-        currentPrice = pricePages.length - 1;
-
-    }
-
-
+function nextPrice() {
+    if (!pricePages.length) return;
+    currentPrice = (currentPrice + 1) % pricePages.length;
     showPrice();
-
 }
 
+function prevPrice() {
+    if (!pricePages.length) return;
+    currentPrice = (currentPrice - 1 + pricePages.length) % pricePages.length;
+    showPrice();
+}
 
+showPrice();
 
-// KEZELÉSEK BELSŐ LENYITÁS
-
-// KEZELÉSEK BELSŐ LENYITÁS
-
+/* =========================================
+   KEZELÉSEK BELSŐ LENYITÁS
+========================================= */
 const treatmentButtons = document.querySelectorAll(".treatment-title");
 
-treatmentButtons.forEach(button => {
-
+treatmentButtons.forEach((button) => {
     button.addEventListener("click", () => {
-
         const text = button.nextElementSibling;
+        if (!text) return;
 
         text.classList.toggle("show");
-
-
         const parentAccordion = button.closest(".accordion-content");
 
-
-        setTimeout(() => {
-
-            if(parentAccordion){
-
-                parentAccordion.style.maxHeight =
-                parentAccordion.scrollHeight + "px";
-
-            }
-
-        }, 450);
-
+        if (parentAccordion) {
+            refreshAccordionHeight(parentAccordion);
+            setTimeout(() => refreshAccordionHeight(parentAccordion), 460);
+        }
     });
-
 });
 
-
-
-
-// KÉP NAGYÍTÁS
-
-function openImage(img){
-
-    const modal = document.getElementById("imageModal");
-    const modalImg = document.getElementById("modalImage");
-
-    modalImg.src = img.src;
-
-    modal.classList.add("show");
-
-}
-
-
-function closeImage(){
-
-    const modal = document.getElementById("imageModal");
-
-    modal.classList.remove("show");
-
-}
-
-
-document.getElementById("imageModal").addEventListener("click", function(e){
-
-    if(e.target.id === "imageModal"){
-        closeImage();
-    }
-
-});
-
-
-
+/* =========================================
+   GALÉRIA KÉP NAGYÍTÁS
+========================================= */
 let galleryImages = [];
 let currentImage = 0;
 
-
-window.onload = function(){
-
+function syncGalleryImages() {
     galleryImages = Array.from(document.querySelectorAll(".gallery img"));
+}
 
-};
-
-
-function openImage(img){
-
+function openImage(img) {
     const modal = document.getElementById("imageModal");
     const modalImg = document.getElementById("modalImage");
+    if (!modal || !modalImg || !img) return;
 
-    currentImage = galleryImages.indexOf(img);
+    if (!galleryImages.length) {
+        syncGalleryImages();
+    }
 
-    modalImg.src = img.src;
+    const foundIndex = galleryImages.indexOf(img);
+    currentImage = foundIndex >= 0 ? foundIndex : 0;
 
+    modalImg.src = img.currentSrc || img.src;
+    modalImg.alt = img.alt || "Nagyított kép";
     modal.classList.add("show");
-
 }
 
-
-function nextImage(){
-
-    currentImage++;
-
-    if(currentImage >= galleryImages.length){
-        currentImage = 0;
+function closeImage() {
+    const modal = document.getElementById("imageModal");
+    if (modal) {
+        modal.classList.remove("show");
     }
-
-    document.getElementById("modalImage").src =
-    galleryImages[currentImage].src;
-
 }
 
-
-function prevImage(){
-
-    currentImage--;
-
-    if(currentImage < 0){
-        currentImage = galleryImages.length - 1;
+function nextImage() {
+    if (!galleryImages.length) return;
+    currentImage = (currentImage + 1) % galleryImages.length;
+    const modalImg = document.getElementById("modalImage");
+    if (modalImg) {
+        modalImg.src = galleryImages[currentImage].currentSrc || galleryImages[currentImage].src;
     }
-
-    document.getElementById("modalImage").src =
-    galleryImages[currentImage].src;
-
 }
 
-
-function closeImage(){
-
-    document.getElementById("imageModal")
-    .classList.remove("show");
-
+function prevImage() {
+    if (!galleryImages.length) return;
+    currentImage = (currentImage - 1 + galleryImages.length) % galleryImages.length;
+    const modalImg = document.getElementById("modalImage");
+    if (modalImg) {
+        modalImg.src = galleryImages[currentImage].currentSrc || galleryImages[currentImage].src;
+    }
 }
 
-
-
-
-
-setTimeout(() => {
-
-document.querySelectorAll("*").forEach(el => {
-
-    if(el.childNodes.length === 1 && el.childNodes[0].nodeType === 3){
-
-        if(el.textContent.trim() === "Follow"){
-            el.textContent = "Követés";
+const imageModal = document.getElementById("imageModal");
+if (imageModal) {
+    imageModal.addEventListener("click", (e) => {
+        if (e.target === imageModal) {
+            closeImage();
         }
+    });
+}
 
-        if(el.textContent.trim() === "Show more"){
-            el.textContent = "További bejegyzések";
-        }
-
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        closeImage();
+        closeLogo();
     }
-
 });
 
-}, 2000);
+window.addEventListener("DOMContentLoaded", syncGalleryImages);
+
+/* =========================================
+   INSTAGRAM WIDGET FELIRATOK MAGYARÍTÁSA
+========================================= */
+function translateInstagramWidget() {
+    const container = document.getElementById("instagram");
+    if (!container) return;
+
+    container.querySelectorAll("button, a, span").forEach((el) => {
+        if (el.childElementCount === 0) {
+            const text = el.textContent.trim();
+            if (text === "Follow") el.textContent = "Követés";
+            if (text === "Show more") el.textContent = "További bejegyzések";
+        }
+    });
+}
+
+setTimeout(translateInstagramWidget, 2000);
